@@ -15,6 +15,7 @@ export default function App() {
   const isComplete = state.index >= PUZZLES.length;
   const [screen, setScreen] = useState(isComplete ? "complete" : "home");
   const [howOpen, setHowOpen] = useState(false);
+  const view = screen === "game" && isComplete ? "complete" : screen;
 
   useEffect(scrollTop, [screen]);
 
@@ -27,6 +28,10 @@ export default function App() {
     restart();
     setScreen("game");
     scrollTop();
+  };
+  const confirmRestart = () => {
+    const hasProgress = Object.keys(state.answered).length > 0;
+    if (!hasProgress || window.confirm("Restart the game? Your current progress will be cleared (your best score stays).")) restartGame();
   };
   const nextPuzzle = () => {
     if (state.index + 1 >= PUZZLES.length) setScreen("complete");
@@ -42,9 +47,9 @@ export default function App() {
     <div className="app-shell">
       <TopBar bestScore={state.bestScore} onHome={goHome} />
       <main>
-        {screen === "home" && <HomeScreen state={state} isComplete={isComplete} onStart={startGame} onHow={() => setHowOpen(true)} />}
-        {screen === "game" && <GameScreen state={state} onAnswer={answer} onNext={nextPuzzle} onHome={goHome} onRestart={restartGame} />}
-        {screen === "complete" && <CompleteScreen state={state} onPlayAgain={restartGame} onHome={goHome} />}
+        {view === "home" && <HomeScreen state={state} isComplete={isComplete} onStart={startGame} onHow={() => setHowOpen(true)} />}
+        {view === "game" && <GameScreen state={state} onAnswer={answer} onNext={nextPuzzle} onHome={goHome} onRestart={confirmRestart} />}
+        {view === "complete" && <CompleteScreen state={state} onPlayAgain={restartGame} onHome={goHome} />}
       </main>
       <HowToModal open={howOpen} onClose={closeHow} onStart={() => { setHowOpen(false); startGame(); }} />
     </div>

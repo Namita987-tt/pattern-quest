@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PUZZLES, POINTS_PER_CORRECT } from "@/data/puzzles";
 
 const STORAGE_KEY = "patternQuest.v2";
+const LEGACY_KEY = "patternQuest.v1";
 
 const freshState = (bestScore = 0) => ({ index: 0, score: 0, bestScore, correct: 0, answered: {} });
 
@@ -18,7 +19,8 @@ function readAnswered(raw) {
 
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY);
+    const saved = JSON.parse(raw || "null");
     if (!saved || typeof saved !== "object") return freshState();
     const answered = readAnswered(saved.answered);
     const count = Object.keys(answered).length;
@@ -43,6 +45,12 @@ export function useGameState() {
       console.warn("Game progress could not be saved in this browser.", error);
     }
   }, [state]);
+
+  useEffect(() => {
+    const onStorage = (e) => { if (e.key === STORAGE_KEY) setState(loadState()); };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const answer = useCallback((selected) => setState((s) => {
     const puzzle = PUZZLES[s.index];
