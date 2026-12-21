@@ -8,7 +8,7 @@ const startLabel = (answeredCount, isComplete) => {
   return answeredCount > 0 ? "Continue game" : "Start game";
 };
 
-export const HomeScreen = ({ pack, run, runs, completed, onStart, onHow }) => {
+export const HomeScreen = ({ pack, run, runs, completed, best, onStart, onHow }) => {
   const total = pack.puzzles.length;
   const isComplete = run.index >= total;
   const packsUnlocked = completed[MAIN_PACK_ID];
@@ -50,7 +50,7 @@ export const HomeScreen = ({ pack, run, runs, completed, onStart, onHow }) => {
           ))}
         </div>
       </section>
-      <PackPicker currentId={pack.id} runs={runs} completed={completed} onPick={onStart} />
+      <PackPicker currentId={pack.id} runs={runs} completed={completed} best={best} onPick={onStart} />
     </section>
   );
 };

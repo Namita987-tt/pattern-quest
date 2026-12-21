@@ -1,13 +1,14 @@
 import { PACKS, MAIN_PACK_ID, levelCount } from "@/data/packs";
 
-const statusText = (pack, answeredCount, locked) => {
+const statusText = (pack, answeredCount, locked, done, best) => {
   const total = pack.puzzles.length;
   if (locked) return "🔒 Finish the main quest to unlock";
   if (answeredCount > 0 && answeredCount < total) return `${answeredCount} / ${total} solved — continue`;
+  if (done) return `${answeredCount === total ? `${total} / ${total} solved` : `${total} puzzles`} · Best ${best}`;
   return `${total} puzzles · ${levelCount(pack)} levels`;
 };
 
-const PackCard = ({ pack, answeredCount, done, locked, current, onPick }) => (
+const PackCard = ({ pack, answeredCount, done, best, locked, current, onPick }) => (
   <button
     type="button"
     className={`pack-card${current ? " current" : ""}`}
@@ -23,11 +24,11 @@ const PackCard = ({ pack, answeredCount, done, locked, current, onPick }) => (
     <span className="pack-icon" aria-hidden="true">{pack.icon}</span>
     <span className="pack-name">{pack.name}</span>
     <span className="pack-blurb">{pack.blurb}</span>
-    <span className="pack-status" data-testid={`pack-status-${pack.id}`}>{statusText(pack, answeredCount, locked)}</span>
+    <span className="pack-status" data-testid={`pack-status-${pack.id}`}>{statusText(pack, answeredCount, locked, done, best)}</span>
   </button>
 );
 
-export const PackPicker = ({ currentId, runs, completed, onPick }) => {
+export const PackPicker = ({ currentId, runs, completed, best, onPick }) => {
   const unlocked = completed[MAIN_PACK_ID];
   return (
     <section className="packs" aria-labelledby="packs-title" data-testid="pack-picker">
@@ -44,6 +45,7 @@ export const PackPicker = ({ currentId, runs, completed, onPick }) => {
             pack={p}
             answeredCount={Object.keys(runs[p.id].answered).length}
             done={completed[p.id]}
+            best={best[p.id]}
             locked={p.id !== MAIN_PACK_ID && !unlocked}
             current={p.id === currentId}
             onPick={onPick}

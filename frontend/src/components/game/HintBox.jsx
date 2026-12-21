@@ -13,7 +13,7 @@ export const HintBox = ({ puzzle, revealed, answered, onReveal }) => {
   return (
     <button type="button" className="hint-button" data-testid="hint-button" onClick={onReveal}>
       <span aria-hidden="true">💡</span> Show a hint
-      <span className="hint-cost">a correct answer then earns {HINT_POINTS} points instead of {POINTS_PER_CORRECT}</span>
+      <span className="hint-cost">· a right answer then earns {HINT_POINTS} pts, not {POINTS_PER_CORRECT}</span>
     </button>
   );
 };

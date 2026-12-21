@@ -26,8 +26,14 @@ User shared a single-file HTML brain-training game "Pattern Quest" (dark purple 
 - Mobile-friendly layout, hover effects only on hover devices
 - Restart confirmation, old v1 save migration, multi-tab sync
 
+## Iteration 2 (Dec 2026)
+- Hint button per puzzle (H key); correct answer with hint = 5 pts instead of 10; hint state persists
+- Puzzle packs: Space Explorer & Ocean Adventure (8 puzzles each), unlocked after finishing the main quest; per-pack progress & best score; pack picker on home + "Try another pack" on results
+- Confetti (canvas-confetti) + synthesized chime on level unlock and quest finish; sound toggle in top bar (persisted)
+- Answer review on results screen with your answer, correct answer, hint badge, explanation, "Show only missed" filter
+- Storage key patternQuest.v3 (migrates v2/v1, picks the legacy save with most progress)
+
 ## Backlog
-- P1: Review answers on results screen
 - P1: Modal focus trap (accessibility)
 - P2: Warn when browser storage is unavailable
-- P2: Optional sound effects / confetti on level-up
+- P2: Merge concurrent answers across two open tabs

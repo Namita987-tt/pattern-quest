@@ -34,7 +34,7 @@ export const AnswerReview = ({ puzzles, answered }) => {
       <div className="section-heading">
         <div>
           <h2 id="review-title">Answer review</h2>
-          <p data-testid="review-summary">{missed === 0 ? "A perfect run! Every answer was correct." : `${missed} to learn from. Read each explanation to crack the pattern next time.`}</p>
+          <p data-testid="review-summary">{missed === 0 ? "A perfect run! Every answer was correct." : `${puzzles.length - missed} correct, ${missed} to learn from. Read each explanation to crack the pattern next time.`}</p>
         </div>
         {missed > 0 && (
           <button type="button" className="review-toggle" aria-pressed={onlyMissed} data-testid="review-filter-button" onClick={() => setOnlyMissed((v) => !v)}>

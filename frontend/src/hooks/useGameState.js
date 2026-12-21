@@ -42,8 +42,13 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (isObject(saved)) return normalize(saved);
-    const legacy = JSON.parse(LEGACY_KEYS.map((k) => localStorage.getItem(k)).find(Boolean) || "null");
-    if (isObject(legacy)) return normalize({ runs: { [MAIN_PACK_ID]: legacy }, best: { [MAIN_PACK_ID]: legacy.bestScore } });
+    const legacies = LEGACY_KEYS.map((k) => JSON.parse(localStorage.getItem(k) || "null")).filter(isObject);
+    const progressOf = (save) => Object.keys(readRun(save, getPack(MAIN_PACK_ID).puzzles).answered).length;
+    const legacy = legacies.sort((a, b) => progressOf(b) - progressOf(a))[0];
+    if (legacy) {
+      const bestScore = Math.max(0, ...legacies.map((l) => (Number.isInteger(l.bestScore) ? l.bestScore : 0)));
+      return normalize({ runs: { [MAIN_PACK_ID]: legacy }, best: { [MAIN_PACK_ID]: bestScore } });
+    }
   } catch (error) {
     console.warn("Saved game progress could not be read; starting a fresh game.", error);
   }

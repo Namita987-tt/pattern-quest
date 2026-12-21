@@ -20,7 +20,7 @@ export default function App() {
   const [screen, setScreen] = useState(isComplete ? "complete" : "home");
   const [howOpen, setHowOpen] = useState(false);
   const [soundOn, toggleSound] = useSoundPref();
-  const view = screen === "game" && isComplete ? "complete" : screen;
+  const view = (screen === "game" && isComplete && "complete") || (screen === "complete" && !isComplete && "home") || screen;
 
   useEffect(scrollTop, [screen]);
 
@@ -61,7 +61,7 @@ export default function App() {
       <TopBar bestScore={bestScore} soundOn={soundOn} onToggleSound={toggleSound} onHome={goHome} />
       <main>
         {view === "home" && (
-          <HomeScreen pack={pack} run={run} runs={state.runs} completed={state.completed} onStart={startGame} onHow={() => setHowOpen(true)} />
+          <HomeScreen pack={pack} run={run} runs={state.runs} completed={state.completed} best={state.best} onStart={startGame} onHow={() => setHowOpen(true)} />
         )}
         {view === "game" && (
           <GameScreen pack={pack} run={run} onAnswer={handleAnswer} onHint={game.revealHint} onNext={nextPuzzle} onHome={goHome} onRestart={confirmRestart} />
