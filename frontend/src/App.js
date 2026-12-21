@@ -1,57 +1,52 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { PUZZLES } from "@/data/puzzles";
+import { useGameState } from "@/hooks/useGameState";
+import { TopBar } from "@/components/game/TopBar";
+import { HomeScreen } from "@/components/game/HomeScreen";
+import { GameScreen } from "@/components/game/GameScreen";
+import { CompleteScreen } from "@/components/game/CompleteScreen";
+import { HowToModal } from "@/components/game/HowToModal";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const scrollTop = () => { window.scrollTo({ top: 0, behavior: "smooth" }); };
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
+export default function App() {
+  const { state, answer, next, restart } = useGameState();
+  const isComplete = state.index >= PUZZLES.length;
+  const [screen, setScreen] = useState(isComplete ? "complete" : "home");
+  const [howOpen, setHowOpen] = useState(false);
+
+  useEffect(scrollTop, [screen]);
+
+  const goHome = () => setScreen("home");
+  const startGame = () => {
+    if (isComplete) restart();
+    setScreen("game");
+  };
+  const restartGame = () => {
+    restart();
+    setScreen("game");
+    scrollTop();
+  };
+  const nextPuzzle = () => {
+    if (state.index + 1 >= PUZZLES.length) setScreen("complete");
+    next();
+    scrollTop();
+  };
+  const closeHow = () => {
+    setHowOpen(false);
+    document.getElementById("how-button")?.focus();
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
   return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <div className="app-shell">
+      <TopBar bestScore={state.bestScore} onHome={goHome} />
+      <main>
+        {screen === "home" && <HomeScreen state={state} isComplete={isComplete} onStart={startGame} onHow={() => setHowOpen(true)} />}
+        {screen === "game" && <GameScreen state={state} onAnswer={answer} onNext={nextPuzzle} onHome={goHome} onRestart={restartGame} />}
+        {screen === "complete" && <CompleteScreen state={state} onPlayAgain={restartGame} onHome={goHome} />}
+      </main>
+      <HowToModal open={howOpen} onClose={closeHow} onStart={() => { setHowOpen(false); startGame(); }} />
     </div>
   );
 }
-
-export default App;

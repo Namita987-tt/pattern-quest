@@ -1,0 +1,49 @@
+import { CATEGORIES, PUZZLES } from "@/data/puzzles";
+import { HeroArt } from "@/components/game/HeroArt";
+
+const startLabel = (answeredCount, isComplete) => {
+  if (isComplete) return "Play again";
+  return answeredCount > 0 ? "Continue game" : "Start game";
+};
+
+export const HomeScreen = ({ state, isComplete, onStart, onHow }) => {
+  const answeredCount = Object.keys(state.answered).length;
+  return (
+    <section className="screen active" data-testid="home-screen" aria-labelledby="home-title">
+      <div className="hero">
+        <div className="hero-content">
+          <span className="eyebrow">Your brain's new playground</span>
+          <h1 id="home-title">PATTERN <span>QUEST</span></h1>
+          <p className="hero-tagline">Challenge your brain, one puzzle at a time.</p>
+          <p className="hero-copy">Follow the clues, spot what comes next, and put your clever thinking to the test. Every puzzle is a little adventure for your brain.</p>
+          <div className="hero-actions">
+            <button type="button" className="button button-primary" data-testid="start-game-button" onClick={onStart}>
+              ▶ <span>{startLabel(answeredCount, isComplete)}</span>
+            </button>
+            <button type="button" className="button button-secondary" id="how-button" data-testid="how-to-play-button" onClick={onHow}>
+              How to play <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <div className="hero-stats" aria-label="Your game progress">
+            <div className="stat"><strong data-testid="home-score">{state.score}</strong><span>points earned</span></div>
+            <div className="stat"><strong data-testid="home-progress">{`${answeredCount} / ${PUZZLES.length}`}</strong><span>puzzles solved</span></div>
+            <div className="stat"><strong>{CATEGORIES.length}</strong><span>puzzle types</span></div>
+          </div>
+        </div>
+        <HeroArt />
+      </div>
+      <section className="categories" aria-labelledby="categories-title">
+        <div className="section-heading">
+          <div><h2 id="categories-title">A little bit of everything</h2><p>Four ways to give your brain a workout.</p></div>
+        </div>
+        <div className="category-grid">
+          {CATEGORIES.map((c, i) => (
+            <article className="category-card" key={c.name} data-testid={`category-card-${i}`}>
+              <span className="category-icon">{c.icon}</span><strong>{c.name}</strong><span>{c.blurb}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+    </section>
+  );
+};
