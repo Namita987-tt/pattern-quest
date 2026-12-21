@@ -1,38 +1,53 @@
 import { useCallback, useEffect, useState } from "react";
-import { PUZZLES, POINTS_PER_CORRECT } from "@/data/puzzles";
+import { PACKS, MAIN_PACK_ID, getPack, pointsFor } from "@/data/packs";
 
-const STORAGE_KEY = "patternQuest.v2";
-const LEGACY_KEY = "patternQuest.v1";
+const STORAGE_KEY = "patternQuest.v3";
+const LEGACY_KEYS = ["patternQuest.v2", "patternQuest.v1"];
 
-const freshState = (bestScore = 0) => ({ index: 0, score: 0, bestScore, correct: 0, answered: {} });
+const freshRun = () => ({ index: 0, answered: {}, hints: {} });
 
-function readAnswered(raw) {
+const isObject = (v) => Boolean(v) && typeof v === "object";
+
+const scoreOf = (run) => Object.values(run.answered).reduce((sum, e) => sum + pointsFor(e), 0);
+
+function readRun(raw, puzzles) {
+  const source = isObject(raw) && isObject(raw.answered) ? raw.answered : {};
   const answered = {};
-  if (!raw || typeof raw !== "object") return answered;
-  for (let i = 0; i < PUZZLES.length; i += 1) {
-    const entry = raw[i];
-    if (!entry || !PUZZLES[i].options.includes(entry.selected)) break;
-    answered[i] = { selected: entry.selected, isCorrect: entry.selected === PUZZLES[i].answer };
+  for (let i = 0; i < puzzles.length; i += 1) {
+    const entry = source[i];
+    if (!isObject(entry) || !puzzles[i].options.includes(entry.selected)) break;
+    answered[i] = { selected: entry.selected, isCorrect: entry.selected === puzzles[i].answer, usedHint: entry.usedHint === true };
   }
-  return answered;
+  const count = Object.keys(answered).length;
+  const index = raw?.index === count - 1 ? count - 1 : count;
+  const hints = raw?.hints?.[index] === true && !answered[index] ? { [index]: true } : {};
+  return { index, answered, hints };
+}
+
+function normalize(saved) {
+  const runs = {};
+  const best = {};
+  const completed = {};
+  PACKS.forEach(({ id, puzzles }) => {
+    runs[id] = readRun(saved.runs?.[id], puzzles);
+    const savedBest = saved.best?.[id];
+    best[id] = Math.max(Number.isInteger(savedBest) && savedBest >= 0 ? savedBest : 0, scoreOf(runs[id]));
+    completed[id] = saved.completed?.[id] === true || Object.keys(runs[id].answered).length === puzzles.length;
+  });
+  const canUse = getPack(saved.pack) && (saved.pack === MAIN_PACK_ID || completed[MAIN_PACK_ID]);
+  return { pack: canUse ? saved.pack : MAIN_PACK_ID, runs, best, completed };
 }
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY);
-    const saved = JSON.parse(raw || "null");
-    if (!saved || typeof saved !== "object") return freshState();
-    const answered = readAnswered(saved.answered);
-    const count = Object.keys(answered).length;
-    const correct = Object.values(answered).filter((a) => a.isCorrect).length;
-    const score = correct * POINTS_PER_CORRECT;
-    const index = saved.index === count - 1 ? count - 1 : count;
-    const savedBest = Number.isInteger(saved.bestScore) && saved.bestScore >= 0 ? saved.bestScore : 0;
-    return { index, score, bestScore: Math.max(savedBest, score), correct, answered };
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (isObject(saved)) return normalize(saved);
+    const legacy = JSON.parse(LEGACY_KEYS.map((k) => localStorage.getItem(k)).find(Boolean) || "null");
+    if (isObject(legacy)) return normalize({ runs: { [MAIN_PACK_ID]: legacy }, best: { [MAIN_PACK_ID]: legacy.bestScore } });
   } catch (error) {
     console.warn("Saved game progress could not be read; starting a fresh game.", error);
-    return freshState();
   }
+  return normalize({});
 }
 
 export function useGameState() {
@@ -52,22 +67,52 @@ export function useGameState() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const answer = useCallback((selected) => setState((s) => {
-    const puzzle = PUZZLES[s.index];
-    if (!puzzle || s.answered[s.index]) return s;
-    const isCorrect = selected === puzzle.answer;
-    const score = s.score + (isCorrect ? POINTS_PER_CORRECT : 0);
+  const updateRun = useCallback((fn) => setState((s) => {
+    const { puzzles } = getPack(s.pack);
+    const run = s.runs[s.pack];
+    const nextRun = fn(run, puzzles);
+    if (nextRun === run) return s;
     return {
       ...s,
-      score,
-      correct: s.correct + (isCorrect ? 1 : 0),
-      bestScore: Math.max(s.bestScore, score),
-      answered: { ...s.answered, [s.index]: { selected, isCorrect } },
+      runs: { ...s.runs, [s.pack]: nextRun },
+      best: { ...s.best, [s.pack]: Math.max(s.best[s.pack], scoreOf(nextRun)) },
+      completed: { ...s.completed, [s.pack]: s.completed[s.pack] || Object.keys(nextRun.answered).length === puzzles.length },
     };
   }), []);
 
-  const next = useCallback(() => setState((s) => (s.answered[s.index] ? { ...s, index: s.index + 1 } : s)), []);
-  const restart = useCallback(() => setState((s) => freshState(s.bestScore)), []);
+  const answer = useCallback((selected) => updateRun((run, puzzles) => {
+    const puzzle = puzzles[run.index];
+    if (!puzzle || run.answered[run.index]) return run;
+    const entry = { selected, isCorrect: selected === puzzle.answer, usedHint: Boolean(run.hints[run.index]) };
+    return { ...run, answered: { ...run.answered, [run.index]: entry } };
+  }), [updateRun]);
 
-  return { state, answer, next, restart };
+  const revealHint = useCallback(() => updateRun((run, puzzles) => (
+    !puzzles[run.index] || run.answered[run.index] || run.hints[run.index] ? run : { ...run, hints: { [run.index]: true } }
+  )), [updateRun]);
+
+  const next = useCallback(() => updateRun((run) => (
+    run.answered[run.index] ? { ...run, index: run.index + 1, hints: {} } : run
+  )), [updateRun]);
+
+  const restart = useCallback(() => updateRun(() => freshRun()), [updateRun]);
+
+  const start = useCallback((packId) => setState((s) => {
+    const id = packId ?? s.pack;
+    const pack = getPack(id);
+    if (!pack || (id !== MAIN_PACK_ID && !s.completed[MAIN_PACK_ID])) return s;
+    const finished = s.runs[id].index >= pack.puzzles.length;
+    return { ...s, pack: id, runs: finished ? { ...s.runs, [id]: freshRun() } : s.runs };
+  }), []);
+
+  const pack = getPack(state.pack);
+  const current = state.runs[state.pack];
+  const run = {
+    ...current,
+    score: scoreOf(current),
+    correct: Object.values(current.answered).filter((e) => e.isCorrect).length,
+    answeredCount: Object.keys(current.answered).length,
+  };
+
+  return { state, pack, run, bestScore: state.best[state.pack], answer, revealHint, next, restart, start };
 }

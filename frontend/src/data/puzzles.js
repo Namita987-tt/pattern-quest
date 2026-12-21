@@ -8,13 +8,15 @@ export const CATEGORIES = [
   { name: "Missing numbers", icon: "🧮", blurb: "Uncover the relationship" },
 ];
 
-const NUM = { category: "Number sequences", icon: "🔢", kind: "number", title: "What comes next?" };
-const SHAPE = { category: "Shape patterns", icon: "🔷", kind: "shape", title: "Which shape comes next?" };
-const LOGIC = { category: "Logical reasoning", icon: "🧠", kind: "logic" };
-const GRID = { category: "Missing numbers", icon: "🧮", kind: "grid", title: "Find the missing number" };
-const NOT_SURE = "There is not enough information";
+export const HINT_POINTS = 5;
 
-export const PUZZLES = [
+export const NUM = { category: "Number sequences", icon: "🔢", kind: "number", title: "What comes next?" };
+export const SHAPE = { category: "Shape patterns", icon: "🔷", kind: "shape", title: "Which shape comes next?" };
+export const LOGIC = { category: "Logical reasoning", icon: "🧠", kind: "logic" };
+export const GRID = { category: "Missing numbers", icon: "🧮", kind: "grid", title: "Find the missing number" };
+export const NOT_SURE = "There is not enough information";
+
+const BASE_PUZZLES = [
   // Level 1
   { ...NUM, prompt: "Each number grows by the same amount. Can you spot the step?", sequence: ["2", "4", "6", "8", "?"], options: ["9", "10", "12", "16"], answer: "10", explanation: "The sequence adds 2 each time: 2, 4, 6, 8, then 10." },
   { ...SHAPE, prompt: "Watch the two-shape pattern repeat.", sequence: ["●", "▲", "●", "▲", "?"], options: ["●", "▲", "■", "◆"], answer: "●", explanation: "The shapes alternate circle, triangle. After the triangle, the circle begins the pattern again." },
@@ -47,4 +49,31 @@ export const PUZZLES = [
   { ...GRID, prompt: "This rule has two steps. Combine the first two numbers, then do one more thing.", sequence: ["5", "3", "16", "6", "2", "16", "7", "4", "?"], options: ["11", "22", "24", "28"], answer: "22", explanation: "Add the first two numbers, then double the result: (5 + 3) × 2 = 16, (6 + 2) × 2 = 16, so (7 + 4) × 2 = 22." },
 ];
 
-export const TOTAL_LEVELS = Math.ceil(PUZZLES.length / PUZZLES_PER_LEVEL);
+const HINTS = [
+  "How much bigger is 4 than 2? Check whether 6 and 8 make the same jump.",
+  "Only two shapes are used, and they take turns.",
+  "Read the clue again: it compares the two plants directly.",
+  "Try combining the first two numbers in a row to make the third.",
+  "Count the jump from 5 to 10.",
+  "Split the line into groups of three and compare them.",
+  "Line the animals up from smallest to biggest.",
+  "What can you do with 9 and 4 to get 5?",
+  "Count by the same number each time, like a times table.",
+  "Find where the first shape appears again: that is where the group restarts.",
+  "Which day comes right after Tuesday?",
+  "Compare each bottom number with the number at the top of its column.",
+  "Try multiplying instead of adding.",
+  "Look at the shapes two at a time.",
+  "Is Luna part of the group the rule talks about?",
+  "2 and 3 make 6, but not by adding.",
+  "Write down the jump between each pair of numbers.",
+  "Imagine a clock hand turning a quarter turn at each step.",
+  "Cross out every box the clues rule out.",
+  "Add up the first row, then make the last row match it.",
+  "1 is 1 × 1, and 4 is 2 × 2.",
+  "Count how many stars are added at each step.",
+  "Start with what you know for sure: who has the dog?",
+  "5 + 3 = 8. How do you get from 8 to 16?",
+];
+
+export const PUZZLES = BASE_PUZZLES.map((p, i) => ({ ...p, hint: HINTS[i] }));

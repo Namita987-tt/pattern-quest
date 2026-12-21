@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
-import { PUZZLES, POINTS_PER_CORRECT, TOTAL_LEVELS } from "@/data/puzzles";
+import { POINTS_PER_CORRECT, HINT_POINTS } from "@/data/puzzles";
+import { PACKS, levelCount } from "@/data/packs";
+
+const MAIN = PACKS[0];
 
 export const HowToModal = ({ open, onClose, onStart }) => {
   const closeRef = useRef(null);
@@ -31,8 +34,8 @@ export const HowToModal = ({ open, onClose, onStart }) => {
         <ol>
           <li>Read the puzzle and look for the pattern or clues.</li>
           <li>Choose one of the four answers. You get one try per puzzle.</li>
-          <li>Earn {POINTS_PER_CORRECT} points for each correct answer and learn from every explanation.</li>
-          <li>Complete all {PUZZLES.length} puzzles across {TOTAL_LEVELS} levels to finish your quest. Your progress saves on this device.</li>
+          <li>Earn {POINTS_PER_CORRECT} points for each correct answer. Stuck? Reveal a hint, and a correct answer then earns {HINT_POINTS} points.</li>
+          <li>Complete all {MAIN.puzzles.length} puzzles across {levelCount(MAIN)} levels to finish the main quest and unlock themed puzzle packs. Your progress saves on this device.</li>
         </ol>
         <button type="button" className="button button-primary" data-testid="modal-start-button" onClick={onStart}>Got it — let's play!</button>
       </div>

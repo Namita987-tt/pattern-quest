@@ -1,13 +1,17 @@
-import { CATEGORIES, PUZZLES } from "@/data/puzzles";
+import { CATEGORIES } from "@/data/puzzles";
+import { MAIN_PACK_ID } from "@/data/packs";
 import { HeroArt } from "@/components/game/HeroArt";
+import { PackPicker } from "@/components/game/PackPicker";
 
 const startLabel = (answeredCount, isComplete) => {
   if (isComplete) return "Play again";
   return answeredCount > 0 ? "Continue game" : "Start game";
 };
 
-export const HomeScreen = ({ state, isComplete, onStart, onHow }) => {
-  const answeredCount = Object.keys(state.answered).length;
+export const HomeScreen = ({ pack, run, runs, completed, onStart, onHow }) => {
+  const total = pack.puzzles.length;
+  const isComplete = run.index >= total;
+  const packsUnlocked = completed[MAIN_PACK_ID];
   return (
     <section className="screen active" data-testid="home-screen" aria-labelledby="home-title">
       <div className="hero">
@@ -17,17 +21,19 @@ export const HomeScreen = ({ state, isComplete, onStart, onHow }) => {
           <p className="hero-tagline">Challenge your brain, one puzzle at a time.</p>
           <p className="hero-copy">Follow the clues, spot what comes next, and put your clever thinking to the test. Every puzzle is a little adventure for your brain.</p>
           <div className="hero-actions">
-            <button type="button" className="button button-primary" data-testid="start-game-button" onClick={onStart}>
-              ▶ <span>{startLabel(answeredCount, isComplete)}</span>
+            <button type="button" className="button button-primary" data-testid="start-game-button" onClick={() => onStart()}>
+              ▶ <span>{startLabel(run.answeredCount, isComplete)}</span>
             </button>
             <button type="button" className="button button-secondary" id="how-button" data-testid="how-to-play-button" onClick={onHow}>
               How to play <span aria-hidden="true">↗</span>
             </button>
           </div>
           <div className="hero-stats" aria-label="Your game progress">
-            <div className="stat"><strong data-testid="home-score">{state.score}</strong><span>points earned</span></div>
-            <div className="stat"><strong data-testid="home-progress">{`${answeredCount} / ${PUZZLES.length}`}</strong><span>puzzles solved</span></div>
-            <div className="stat"><strong>{CATEGORIES.length}</strong><span>puzzle types</span></div>
+            <div className="stat"><strong data-testid="home-score">{run.score}</strong><span>points earned</span></div>
+            <div className="stat"><strong data-testid="home-progress">{`${run.answeredCount} / ${total}`}</strong><span>puzzles solved</span></div>
+            {packsUnlocked
+              ? <div className="stat"><strong data-testid="home-current-pack">{`${pack.icon} ${pack.name}`}</strong><span>current pack</span></div>
+              : <div className="stat"><strong>{CATEGORIES.length}</strong><span>puzzle types</span></div>}
           </div>
         </div>
         <HeroArt />
@@ -44,6 +50,7 @@ export const HomeScreen = ({ state, isComplete, onStart, onHow }) => {
           ))}
         </div>
       </section>
+      <PackPicker currentId={pack.id} runs={runs} completed={completed} onPick={onStart} />
     </section>
   );
 };
