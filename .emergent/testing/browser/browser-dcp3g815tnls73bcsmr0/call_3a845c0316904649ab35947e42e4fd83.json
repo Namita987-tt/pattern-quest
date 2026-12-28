@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcp3g815tnls73bcsmr0",
+ "submitted_at": "2026-12-28T10:22:37Z",
+ "findings": [
+  {
+   "title": "Badge grid right column is clipped and unreachable on 375px screens",
+   "severity": "MEDIUM",
+   "screen": "Home \u003e Your badges at 375px viewport",
+   "steps": "Set viewport to 375x813, go to home, scroll to Your badges, and inspect the two-column grid. Attempt horizontal scrolling/check document scrollWidth against clientWidth.",
+   "observed": "Right-hand badge cards extend beyond the visible page and are clipped; their criteria/status text is partially unreadable and not reachable.",
+   "expected": "Badge grid at 375px should keep all 11 cards readable and usable, with criteria visible and no horizontal overflow, per the mobile requirement.",
+   "evidence": "At 375px, badge shelf screenshot shows two-column cards where the entire right column is cut off at the viewport edge (e.g. 'Clever helper', 'Flawless', 'Pack collector', 'On fire' card text is truncated). Metrics at the badge shelf were scrollWidth 320 and clientWidth 259, so the clipped column cannot be reached by horizontal scrolling."
+  }
+ ],
+ "coverage": "Mobile badge shelf specifically inspected at 375px after scrolling it into view. Daily card was also reachable, but the badge grid is wider than the viewport."
+}

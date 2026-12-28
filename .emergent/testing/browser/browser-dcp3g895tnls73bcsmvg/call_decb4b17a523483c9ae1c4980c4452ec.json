@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcp3g895tnls73bcsmvg",
+ "submitted_at": "2026-12-28T10:21:39Z",
+ "findings": [
+  {
+   "title": "Reload loses active quest and hint state",
+   "severity": "HIGH",
+   "screen": "Main quest puzzle screen / home after reload",
+   "steps": "1. Click Start game. 2. Click Show a hint on puzzle 1. 3. Reload the page.",
+   "observed": "Reload discarded the active quest state and returned to the home screen; the hint and puzzle 1 were lost.",
+   "expected": "After using hint on puzzle 1 and reloading, the active quest should resume with the hint still shown so the user can continue.",
+   "evidence": "Before reload, puzzle 1 showed hint activation response; after page.reload(), visible page returned to home with Start game, 0 points, 0/24 solved, and all badges Not yet. No active puzzle or hint was present."
+  }
+ ],
+ "coverage": "Flow D step 1: started main quest, activated hint, reloaded before answering."
+}

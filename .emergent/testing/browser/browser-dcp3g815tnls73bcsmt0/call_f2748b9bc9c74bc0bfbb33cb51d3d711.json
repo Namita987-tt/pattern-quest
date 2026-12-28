@@ -1,0 +1,16 @@
+{
+ "agent_key": "browser-dcp3g815tnls73bcsmt0",
+ "submitted_at": "2026-12-28T10:22:30Z",
+ "findings": [
+  {
+   "title": "Daily card does not roll over to the new local date without a reload",
+   "severity": "MEDIUM",
+   "screen": "Signed-in-free home / Daily Puzzle card",
+   "steps": "1. Seed and answer the Dec 28 daily. 2. Leave home open. 3. Use browser clock control to set local time to Dec 29 without reloading. 4. Click the sound toggle to cause a normal UI update. 5. Observe the Daily Puzzle card. 6. Reload and observe it finally updates.",
+   "observed": "The home screen stayed on the previous day's answered card until the user manually reloaded.",
+   "expected": "When the local date rolls over while the home screen is open, the answered card should change to the new day's Play today's puzzle state and show the new puzzle without requiring a reload, per the daily rollover requirement.",
+   "evidence": "After `page.clock.setFixedTime(new Date('2026-12-29T12:00:00Z'))` and clicking the visible sound toggle without reloading, the screen still showed `Monday, December 28`, `Nice try!`, `🔥 1 day streak`, `See today's answer`, and `New puzzle in 18h 38m`. After a reload, it changed to `Tuesday, December 29`, `Today's challenge: number sequences`, and `Play today's puzzle`."
+  }
+ ],
+ "coverage": "Tested clock-control rollover on the home screen after answering Dec 28 daily. page.clock was available; after changing fixed time to Dec 29 without reload and triggering a normal in-app re-render (sound toggle), the daily card remained Dec 28. Reload then showed Dec 29, so reload-based rollover was partially covered."
+}
