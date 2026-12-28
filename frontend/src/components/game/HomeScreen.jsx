@@ -18,7 +18,7 @@ export const HomeScreen = ({ pack, run, runs, completed, best, daily, earned, on
     <section className="screen active" data-testid="home-screen" aria-labelledby="home-title">
       <div className="hero">
         <div className="hero-content">
-          <span className="eyebrow">Your brain's new playground</span>
+          <span className="eyebrow hero-eyebrow">Your brain's new playground</span>
           <h1 id="home-title">PATTERN <span>QUEST</span></h1>
           <p className="hero-tagline">Challenge your brain, one puzzle at a time.</p>
           <p className="hero-copy">Follow the clues, spot what comes next, and put your clever thinking to the test. Every puzzle is a little adventure for your brain.</p>

@@ -33,6 +33,11 @@ User shared a single-file HTML brain-training game "Pattern Quest" (dark purple 
 - Answer review on results screen with your answer, correct answer, hint badge, explanation, "Show only missed" filter
 - Storage key patternQuest.v3 (migrates v2/v1, picks the legacy save with most progress)
 
+## Iteration 3 (Dec 2026)
+- Daily puzzle: generated from the date, one per local day across 4 types, one try, streak + best streak, countdown to the next puzzle (key patternQuest.daily)
+- Achievement badges: 11 badges kept in patternQuest.badges, a badge shelf on home, a "Badge earned" toast
+- Visual tweak: "Your brain's new playground" label moved slightly up
+
 ## Backlog
 - P1: Modal focus trap (accessibility)
 - P2: Warn when browser storage is unavailable
