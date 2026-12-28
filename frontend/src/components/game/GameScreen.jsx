@@ -6,7 +6,7 @@ import { ProgressBar } from "@/components/game/ProgressBar";
 
 const KEYS = ["a", "b", "c", "d"];
 
-function useGameShortcuts(puzzle, answered, onAnswer, onHint) {
+export function useGameShortcuts(puzzle, answered, onAnswer, onHint) {
   useEffect(() => {
     if (!puzzle || answered) return undefined;
     const onKey = (e) => {

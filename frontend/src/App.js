@@ -3,12 +3,16 @@ import "@/App.css";
 import { unlockedLevelAt } from "@/data/packs";
 import { useGameState } from "@/hooks/useGameState";
 import { useSoundPref } from "@/hooks/useSoundPref";
+import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
+import { useBadges } from "@/hooks/useBadges";
 import { celebrate } from "@/lib/celebrate";
 import { TopBar } from "@/components/game/TopBar";
 import { HomeScreen } from "@/components/game/HomeScreen";
 import { GameScreen } from "@/components/game/GameScreen";
+import { DailyScreen } from "@/components/game/DailyScreen";
 import { CompleteScreen } from "@/components/game/CompleteScreen";
 import { HowToModal } from "@/components/game/HowToModal";
+import { BadgeToast } from "@/components/game/BadgeToast";
 
 const scrollTop = () => { window.scrollTo({ top: 0, behavior: "smooth" }); };
 
@@ -20,6 +24,8 @@ export default function App() {
   const [screen, setScreen] = useState(isComplete ? "complete" : "home");
   const [howOpen, setHowOpen] = useState(false);
   const [soundOn, toggleSound] = useSoundPref();
+  const daily = useDailyPuzzle();
+  const badges = useBadges(state, daily.history, daily.bestStreak);
   const view = (screen === "game" && isComplete && "complete") || (screen === "complete" && !isComplete && "home") || screen;
 
   useEffect(scrollTop, [screen]);
@@ -51,6 +57,11 @@ export default function App() {
     game.next();
     scrollTop();
   };
+  const handleDailyAnswer = (option) => {
+    if (daily.result) return;
+    daily.answer(option);
+    if (option === daily.puzzle.answer) celebrate("level", soundOn);
+  };
   const closeHow = () => {
     setHowOpen(false);
     document.getElementById("how-button")?.focus();
@@ -61,8 +72,20 @@ export default function App() {
       <TopBar bestScore={bestScore} soundOn={soundOn} onToggleSound={toggleSound} onHome={goHome} />
       <main>
         {view === "home" && (
-          <HomeScreen pack={pack} run={run} runs={state.runs} completed={state.completed} best={state.best} onStart={startGame} onHow={() => setHowOpen(true)} />
+          <HomeScreen
+            pack={pack}
+            run={run}
+            runs={state.runs}
+            completed={state.completed}
+            best={state.best}
+            daily={daily}
+            earned={badges.earned}
+            onStart={startGame}
+            onHow={() => setHowOpen(true)}
+            onOpenDaily={() => setScreen("daily")}
+          />
         )}
+        {view === "daily" && <DailyScreen daily={daily} onAnswer={handleDailyAnswer} onHome={goHome} />}
         {view === "game" && (
           <GameScreen pack={pack} run={run} onAnswer={handleAnswer} onHint={game.revealHint} onNext={nextPuzzle} onHome={goHome} onRestart={confirmRestart} />
         )}
@@ -71,6 +94,7 @@ export default function App() {
         )}
       </main>
       <HowToModal open={howOpen} onClose={closeHow} onStart={() => { setHowOpen(false); startGame(); }} />
+      <BadgeToast ids={badges.fresh} onDismiss={badges.dismiss} />
     </div>
   );
 }

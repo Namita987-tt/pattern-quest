@@ -36,6 +36,7 @@ export const HowToModal = ({ open, onClose, onStart }) => {
           <li>Choose one of the four answers. You get one try per puzzle.</li>
           <li>Earn {POINTS_PER_CORRECT} points for each correct answer. Stuck? Reveal a hint, and a correct answer then earns {HINT_POINTS} points.</li>
           <li>Complete all {MAIN.puzzles.length} puzzles across {levelCount(MAIN)} levels to finish the main quest and unlock themed puzzle packs. Your progress saves on this device.</li>
+          <li>Come back every day for a fresh daily puzzle to grow your streak, and collect badges as you play.</li>
         </ol>
         <button type="button" className="button button-primary" data-testid="modal-start-button" onClick={onStart}>Got it — let's play!</button>
       </div>

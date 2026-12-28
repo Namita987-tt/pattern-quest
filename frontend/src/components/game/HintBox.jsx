@@ -1,6 +1,7 @@
 import { HINT_POINTS, POINTS_PER_CORRECT } from "@/data/puzzles";
 
 export const HintBox = ({ puzzle, revealed, answered, onReveal }) => {
+  if (!puzzle.hint) return null;
   if (revealed) {
     return (
       <div className="hint-box" role="status" data-testid="hint-box">

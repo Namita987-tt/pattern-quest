@@ -2,13 +2,15 @@ import { CATEGORIES } from "@/data/puzzles";
 import { MAIN_PACK_ID } from "@/data/packs";
 import { HeroArt } from "@/components/game/HeroArt";
 import { PackPicker } from "@/components/game/PackPicker";
+import { DailyCard } from "@/components/game/DailyCard";
+import { BadgeShelf } from "@/components/game/BadgeShelf";
 
 const startLabel = (answeredCount, isComplete) => {
   if (isComplete) return "Play again";
   return answeredCount > 0 ? "Continue game" : "Start game";
 };
 
-export const HomeScreen = ({ pack, run, runs, completed, best, onStart, onHow }) => {
+export const HomeScreen = ({ pack, run, runs, completed, best, daily, earned, onStart, onHow, onOpenDaily }) => {
   const total = pack.puzzles.length;
   const isComplete = run.index >= total;
   const packsUnlocked = completed[MAIN_PACK_ID];
@@ -38,6 +40,7 @@ export const HomeScreen = ({ pack, run, runs, completed, best, onStart, onHow })
         </div>
         <HeroArt />
       </div>
+      <DailyCard daily={daily} onOpen={onOpenDaily} />
       <section className="categories" aria-labelledby="categories-title">
         <div className="section-heading">
           <div><h2 id="categories-title">A little bit of everything</h2><p>Four ways to give your brain a workout.</p></div>
@@ -51,6 +54,7 @@ export const HomeScreen = ({ pack, run, runs, completed, best, onStart, onHow })
         </div>
       </section>
       <PackPicker currentId={pack.id} runs={runs} completed={completed} best={best} onPick={onStart} />
+      <BadgeShelf earned={earned} />
     </section>
   );
 };
