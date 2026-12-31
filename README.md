@@ -28,7 +28,7 @@ Screenshots of the game:
 ## 📸 Screenshots
 
 ### Home Screen
-![Home Screen](<Screenshot 2026-12-29 181423.png>)
+![Home Screen]<img width="1689" height="709" alt="image" src="https://github.com/user-attachments/assets/c7c88b26-8baf-4269-9d36-f5230faeb925" />
 
 ### Gameplay
 ![Gameplay](<Screenshot 2026-12-29 181556.png>)
