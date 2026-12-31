@@ -26,19 +26,11 @@ I wanted to create something interactive that would encourage people to think, e
 
 Screenshots of the game:
 
-<!-- Add your actual screenshots here -->
-
 ### Home Screen
-![Home Screen](screenshots/homepage.png)
-
 ### Gameplay
-![Gameplay](screenshots/gameplay.png)
-
 ### Puzzle Challenges
-![Puzzle Challenges](screenshots/puzzles.png)
-
 ### Answer Feedback
-![Answer Feedback](screenshots/feedback.png)
+
 
 ## 🛠️ Technologies Used
 
