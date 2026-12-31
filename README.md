@@ -1,4 +1,3 @@
-
 🧩 Pattern Quest
 An interactive logic puzzle game designed to encourage critical thinking, pattern recognition, and problem-solving through engaging challenges.
 
@@ -25,3 +24,6 @@ Through Pattern Quest, I explored programming and game design while creating an 
 
 Developer
 Independently developed by me.
+
+
+
