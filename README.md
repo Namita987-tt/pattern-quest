@@ -34,9 +34,7 @@ Screenshots of the game:
 
 ## 🛠️ Technologies Used
 
-Add the programming languages, frameworks, libraries, and development tools used to build this project.
-
-
+the technology used in the game is following bellow
 | Technology | Purpose |
 |---|---|
 | JavaScript | Game logic and interactions |
